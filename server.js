@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 
 import cors from "cors";
 import { sentMail } from "./nodmailsend.js";
+import multer from "multer";
 
 
 const app= express();
@@ -13,6 +14,13 @@ dotenv.config()
 
 
 
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 5,
+  },
+});
 
 
 
@@ -26,12 +34,19 @@ app.get("/",async(req,res)=>{
 
 
 app.post("/sendmail",async(req,res)=>{
-    const {formdata,sendto,subject}= req.body;
+    const {sendto,subject}= req.body;
+     let formdata = req.body.formdata || {};
      
+        if (typeof formdata === "string") {
+      formdata = JSON.parse(formdata);
+    }
    const keys = Object.keys(formdata);     
 const values = Object.values(formdata);
 
-  await sentMail({keys,values,sendto,subject})
+    const files = req.files || [];
+
+
+  await sentMail({keys,values,sendto,subject,files})
 
     return res.status(201).json({success:true,message:"mail send succesfuly"})
 })

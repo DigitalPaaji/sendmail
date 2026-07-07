@@ -11,7 +11,7 @@ let transporter = nodemailer.createTransport({
   }
 });  
 
-export const sentMail = async ({ keys, values, sendto, subject }) => {
+export const sentMail = async ({ keys, values, sendto, subject , files}) => {
   try {
  const htmlarray = keys.map((item, index) => (
   `<tr>
@@ -31,10 +31,27 @@ export const sentMail = async ({ keys, values, sendto, subject }) => {
   </tr>`
 ));
 
+  const attachments = files.map((file) => {
+      return {
+        filename: file.originalname,
+        content: file.buffer,
+        contentType: file.mimetype,
+      };
+    });
+    const recipients = Array.isArray(sendto)
+      ? sendto.filter(Boolean).join(", ")
+      : String(sendto)
+          .split(",")
+          .map((email) => email.trim())
+          .filter(Boolean)
+          .join(", ");
+
+
 const mailOptions = {
   from: "Digital Paaji ",
   to: sendto.filter(Boolean).join(', '),
   subject: subject,
+  attachments: attachments,
   html: `
 <!DOCTYPE html>
 <html>
