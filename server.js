@@ -33,7 +33,7 @@ app.get("/",async(req,res)=>{
 
 
 
-app.post("/sendmail",async(req,res)=>{
+app.post("/sendmail", upload.array("attachments", 5),async(req,res)=>{
     const {sendto,subject}= req.body;
      let formdata = req.body.formdata || {};
      
