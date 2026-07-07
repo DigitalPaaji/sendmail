@@ -35,6 +35,11 @@ app.get("/",async(req,res)=>{
 
 app.post("/sendmail", upload.array("attachments", 5),async(req,res)=>{
     const {sendto,subject}= req.body;
+
+    if (typeof sendto === "string") {
+    sendto = [sendto];
+  }
+  
      let formdata = req.body.formdata || {};
      
         if (typeof formdata === "string") {
